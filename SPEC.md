@@ -221,7 +221,7 @@ protocol Scheduler: Sendable {
 ### 6.4 Run items (chains)
 - On hand-off create one `RunItem` per stanza and one for the whole poem.
 - Stanza run due = `min(due of its transitions) + 1 day`, recomputed after every review in that stanza. Whole-poem run due = earliest stanza-run due + 2 days, floor 3 days after last whole-poem run.
-- A run shows *nothing* (title only; stanza number for stanza runs) and expects a full recitation via speech (typing allowed on Mac). Result feeds §7.
+- A whole-poem run shows *nothing* but the title. A stanza run shows the title, the stanza number and the last asked line before the stanza (plus any context lines in between), since that line is the cue in a full recitation; the first stanza has only the title. Both expect a full recitation via speech (typing allowed on Mac). Result feeds §7.
 
 ### 6.5 Per-line hint state in review
 If a transition item lapses twice in a row, the card for that line opens at `.firstLetters` for the next review and the max grade is `.good`. Clears after one clean pass.

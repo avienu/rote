@@ -20,6 +20,8 @@ struct RecitationView: View {
     var leadIn: [CardLine] = []
     /// Consolidation runs show the title only until the attempt is in.
     var hideLinesUntilDone = false
+    /// What to recite, shown while the lines are hidden.
+    var prompt = "Recite the whole poem from memory."
     var allowSelfGrade = true
     @Binding var mode: InputMode
     let onApply: (Result) -> Void
@@ -35,12 +37,14 @@ struct RecitationView: View {
     private static let selfGradeAccuracy: [Double] = [1.0, 0.8, 0.5]
 
     init(poem: Poem, lines: [CardLine], rungs: [Int: LadderRung], leadIn: [CardLine] = [], hideLinesUntilDone: Bool = false,
+         prompt: String = "Recite the whole poem from memory.",
          allowSelfGrade: Bool = true, mode: Binding<InputMode>, onApply: @escaping (Result) -> Void) {
         self.poem = poem
         self.lines = lines
         self.rungs = rungs
         self.leadIn = leadIn
         self.hideLinesUntilDone = hideLinesUntilDone
+        self.prompt = prompt
         self.allowSelfGrade = allowSelfGrade
         self._mode = mode
         self.onApply = onApply
@@ -57,9 +61,10 @@ struct RecitationView: View {
                 VStack(alignment: .leading, spacing: 6) {
                     if hideLinesUntilDone, !done {
                         Text(poem.title).font(.system(.title2, design: .serif)).italic().foregroundStyle(.secondary)
-                        Text("Recite the whole poem from memory.").font(.callout).foregroundStyle(.secondary).padding(.top, 8)
+                        Text(prompt).font(.callout).foregroundStyle(.secondary).padding(.top, 8)
+                        if !leadIn.isEmpty { leadInBlock.padding(.top, 12) }
                     } else {
-                        if !hideLinesUntilDone { leadInBlock }
+                        if !hideLinesUntilDone || !leadIn.isEmpty { leadInBlock }
                         linesBlock
                     }
                     if mode == .speech, !speech.transcript.isEmpty, attempt == nil {

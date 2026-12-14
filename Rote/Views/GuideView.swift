@@ -106,7 +106,7 @@ struct GuideView: View {
         Section(title: "Review", symbol: "rectangle.stack", points: [
             "Once learned, every line gets its own schedule. A card shows the two lines before and asks for the next one, because that join is what fails in a recitation. Review is due when the count shows next to a poem or on the Review button.",
             "Grade honestly: Again, Hard, Good, Easy. Hints are allowed and simply cap the grade. " + cardKeys,
-            "Now and then a card asks for a whole stanza or the whole poem with nothing shown. That one recitation grades every line in it at once; lines you skipped count as Again.",
+            "Now and then a card asks for a whole stanza, showing only the line before it, or the whole poem, showing only the title. That one recitation grades every line in it at once; lines you skipped count as Again.",
         ]),
         Section(title: "Speaking", symbol: "mic", points: [
             "Speech is recognised on the device. Rote never passes you on the transcript alone: it shows the diff, and you can tap a red word to say you did get it right and it was misheard.",

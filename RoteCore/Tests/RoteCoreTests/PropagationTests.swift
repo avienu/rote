@@ -118,6 +118,17 @@ import Testing
         #expect(RunScheduling.askedOrders(poem: sonnet, scope: .wholePoem).count == 14)
     }
 
+    @Test func stanzaRunLeadsInFromPreviousStanza() {
+        let tyger = Poem.make(title: "", author: nil, rawText: Fixture.tyger.text)
+        #expect(RunScheduling.leadIn(poem: tyger, scope: .wholePoem).isEmpty)
+        #expect(RunScheduling.leadIn(poem: tyger, scope: .stanza(0)).isEmpty)
+        #expect(RunScheduling.leadIn(poem: tyger, scope: .stanza(1)).map(\.order) == [3])
+        // A context line opening the stanza is shown too, after the real line.
+        let upHill = Poem.make(title: "", author: nil, rawText: Fixture.upHill.text)
+        #expect(RunScheduling.leadIn(poem: upHill, scope: .stanza(0)).isEmpty)
+        #expect(RunScheduling.leadIn(poem: upHill, scope: .stanza(2)).map(\.order) == [8, 9])
+    }
+
     @Test func dueChain() {
         let engine = ReviewEngine(scheduler: FSRSScheduler())
         let poem = Poem.make(title: "", author: nil, rawText: Fixture.tyger.text)

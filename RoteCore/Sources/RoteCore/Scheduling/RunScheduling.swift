@@ -63,6 +63,18 @@ public enum RunScheduling {
         }
     }
 
+    /// The cue a run opens with. A stanza run shows the last asked line before
+    /// the stanza, plus any context lines between the two, because that is what
+    /// leads into it in a full recitation. Whole-poem runs and the first stanza
+    /// get only the title (empty result).
+    public static func leadIn(poem: Poem, scope: RunScope) -> [CardLine] {
+        guard case .stanza = scope,
+              let first = askedOrders(poem: poem, scope: scope).first,
+              let previous = poem.askedLines.last(where: { $0.order < first })
+        else { return [] }
+        return TransitionCard.leadIn(poem: poem, before: first, contextLines: first - previous.order)
+    }
+
     public static func dueRuns(poem: Poem, now: Date) -> [RunItem] {
         (poem.runItems ?? []).filter { $0.due <= now }.sorted { $0.due < $1.due }
     }
