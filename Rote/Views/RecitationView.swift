@@ -82,6 +82,7 @@ struct RecitationView: View {
             if !allowSelfGrade, mode == .selfGrade { mode = .firstLetterTyping }
             if mode == .speech { Task { await speech.prepare() } }
             #if DEBUG
+            if ProcessInfo.processInfo.environment["ROTE_AUTO_RECITED"] != nil, mode == .selfGrade { selfGraded = true }
             if ProcessInfo.processInfo.environment["ROTE_AUTO_SPEAK"] != nil {
                 mode = .speech
                 Task { await speech.prepare(); await speech.record() }
@@ -150,10 +151,10 @@ struct RecitationView: View {
                 }
                 if done, !line.isContext, mode == .selfGrade {
                     Spacer()
-                    Picker("", selection: Binding(get: { selfGrades[line.order] ?? 0 }, set: { selfGrades[line.order] = $0 })) {
-                        Image(systemName: "checkmark").tag(0)
-                        Image(systemName: "tilde").tag(1)
-                        Image(systemName: "xmark").tag(2)
+                    Picker("", selection: Binding(get: { selfGrades[line.order] }, set: { if let g = $0 { mark(line.order, g) } })) {
+                        Image(systemName: "checkmark").accessibilityLabel("Right").tag(Int?.some(0))
+                        Text("~").accessibilityLabel("Mostly right").tag(Int?.some(1))
+                        Image(systemName: "xmark").accessibilityLabel("Wrong").tag(Int?.some(2))
                     }
                     .pickerStyle(.segmented).labelsHidden().frame(width: 120)
                 }
@@ -197,7 +198,11 @@ struct RecitationView: View {
                     }
                     Spacer()
                     Button("Try again") { reset() }.keyboardShortcut("r", modifiers: [])
-                    Button("Apply") { apply() }.buttonStyle(.borderedProminent).keyboardShortcut(.defaultAction)
+                    // Self-grade moves on once every line is marked; this is the
+                    // shortcut for the unmarked ones. Speech and typing keep a
+                    // separate step so a misheard word can be corrected first.
+                    Button(attempt != nil ? "Apply" : asked.count == 1 ? "Correct" : selfGrades.isEmpty ? "All correct" : "Rest correct") { apply() }
+                        .buttonStyle(.borderedProminent).keyboardShortcut(.defaultAction)
                 }
             } else {
                 switch mode {
@@ -280,6 +285,12 @@ struct RecitationView: View {
             }
         }
         .onAppear { typingFocused = true }
+    }
+
+    /// Records a self-grade; marking the last line applies the result.
+    private func mark(_ order: Int, _ grade: Int) {
+        selfGrades[order] = grade
+        if asked.allSatisfy({ selfGrades[$0.order] != nil }) { apply() }
     }
 
     private func apply() {
