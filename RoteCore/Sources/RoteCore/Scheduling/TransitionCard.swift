@@ -43,12 +43,18 @@ public struct TransitionCard: Hashable, Sendable {
     public var contextOrders: [Int] { context.map(\.order) }
 
     public static func make(poem: Poem, targetOrder: Int, contextLines: Int? = nil) -> TransitionCard? {
-        let lines = poem.orderedLines
-        guard let targetIndex = lines.firstIndex(where: { $0.order == targetOrder }) else { return nil }
-        let count = contextLines ?? poem.settings.contextLines
-        let start = max(0, targetIndex - count)
-        let context = lines[start..<targetIndex].map(Self.cardLine)
-        return TransitionCard(poemTitle: poem.title, context: context, target: cardLine(lines[targetIndex]))
+        guard let target = poem.orderedLines.first(where: { $0.order == targetOrder }) else { return nil }
+        return TransitionCard(poemTitle: poem.title, context: leadIn(poem: poem, before: targetOrder, contextLines: contextLines),
+                              target: cardLine(target))
+    }
+
+    /// The lines just before `order`, shown in full as the cue for it. Used by
+    /// transition cards, learning windows and the stumble drill. Empty at the
+    /// start of the poem, where the title is the cue.
+    public static func leadIn(poem: Poem, before order: Int, contextLines: Int? = nil) -> [CardLine] {
+        poem.orderedLines.filter { $0.order < order }
+            .suffix(max(0, contextLines ?? poem.settings.contextLines))
+            .map(cardLine)
     }
 
     static func cardLine(_ line: Line) -> CardLine {

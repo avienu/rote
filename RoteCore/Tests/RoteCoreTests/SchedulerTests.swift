@@ -240,6 +240,16 @@ import Testing
 }
 
 @Suite @MainActor struct TransitionCardAndHandoffTests {
+    @Test func leadInForLearningWindows() {
+        let poem = Poem.make(title: "The Tyger", author: "", rawText: Fixture.tyger.text)
+        #expect(TransitionCard.leadIn(poem: poem, before: 0).isEmpty)
+        #expect(TransitionCard.leadIn(poem: poem, before: 1).map(\.order) == [0])
+        let lines = TransitionCard.leadIn(poem: poem, before: 4)          // crosses a stanza break
+        #expect(lines.map(\.order) == [2, 3])
+        #expect(lines.map(\.text) == Fixture.tyger.poem.lines[2...3].map(\.text))
+        #expect(TransitionCard.leadIn(poem: poem, before: 4, contextLines: 3).map(\.order) == [1, 2, 3])
+    }
+
     @Test func cardContextAndTitle() throws {
         let poem = Poem.make(title: "The Tyger", author: nil, rawText: Fixture.tyger.text)
         let first = try #require(TransitionCard.make(poem: poem, targetOrder: 0))

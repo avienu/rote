@@ -183,6 +183,8 @@ Per line: `ladderRung` in `.full → .faded → .firstLetters → .firstWord →
 - `.firstWord` — only the first word of the line; rest blank.
 - `.blank` — line number and a hairline only.
 
+Learning windows and the stumble drill open with a lead-in: the previous `contextLines` lines in full, dimmed, never asked or graded (the title at the start of the poem), as on a transition card (§6.2). Following lines are not shown, since they are not available as a cue when reciting.
+
 Context lines render at `.full` always, visually dimmed.
 
 ---

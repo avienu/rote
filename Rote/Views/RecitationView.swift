@@ -15,6 +15,9 @@ struct RecitationView: View {
     /// Lines shown, in order; context lines render in full and are never asked.
     let lines: [CardLine]
     let rungs: [Int: LadderRung]
+    /// The lines just before `lines`, shown dimmed in full as the cue; never
+    /// asked or graded. When empty, the title is the cue.
+    var leadIn: [CardLine] = []
     /// Consolidation runs show the title only until the attempt is in.
     var hideLinesUntilDone = false
     var allowSelfGrade = true
@@ -31,11 +34,12 @@ struct RecitationView: View {
 
     private static let selfGradeAccuracy: [Double] = [1.0, 0.8, 0.5]
 
-    init(poem: Poem, lines: [CardLine], rungs: [Int: LadderRung], hideLinesUntilDone: Bool = false,
+    init(poem: Poem, lines: [CardLine], rungs: [Int: LadderRung], leadIn: [CardLine] = [], hideLinesUntilDone: Bool = false,
          allowSelfGrade: Bool = true, mode: Binding<InputMode>, onApply: @escaping (Result) -> Void) {
         self.poem = poem
         self.lines = lines
         self.rungs = rungs
+        self.leadIn = leadIn
         self.hideLinesUntilDone = hideLinesUntilDone
         self.allowSelfGrade = allowSelfGrade
         self._mode = mode
@@ -55,6 +59,7 @@ struct RecitationView: View {
                         Text(poem.title).font(.system(.title2, design: .serif)).italic().foregroundStyle(.secondary)
                         Text("Recite the whole poem from memory.").font(.callout).foregroundStyle(.secondary).padding(.top, 8)
                     } else {
+                        if !hideLinesUntilDone { leadInBlock }
                         linesBlock
                     }
                     if mode == .speech, !speech.transcript.isEmpty, attempt == nil {
@@ -93,10 +98,38 @@ struct RecitationView: View {
         return result
     }
 
+    @ViewBuilder private var leadInBlock: some View {
+        if leadIn.isEmpty {
+            Text(poem.title).font(.system(.title3, design: .serif)).italic().foregroundStyle(.secondary).padding(.bottom, 6)
+        } else {
+            ForEach(leadIn, id: \.order) { line in
+                stanzaGap(before: line)
+                HStack(alignment: .firstTextBaseline, spacing: 12) {
+                    Text("\(line.order + 1)")
+                        .font(.caption.monospacedDigit()).foregroundStyle(.tertiary)
+                        .frame(width: 28, alignment: .trailing)
+                    Text(line.text)
+                        .font(.system(.title3, design: .serif)).italic(line.isContext)
+                        .foregroundStyle(line.isContext ? .tertiary : .secondary)
+                }
+                .padding(.vertical, 2)
+            }
+        }
+    }
+
+    /// Stanza breaks are drawn when they fall inside the shown span.
+    @ViewBuilder private func stanzaGap(before line: CardLine) -> some View {
+        let shown = leadIn + lines
+        if let i = shown.firstIndex(where: { $0.order == line.order }), i > 0, shown[i - 1].stanzaIndex != line.stanzaIndex {
+            Spacer().frame(height: 18)
+        }
+    }
+
     private var linesBlock: some View {
         let offsets = firstExpectedByOrder
         return ForEach(lines, id: \.order) { line in
             let firstExpected = offsets[line.order] ?? 0
+            stanzaGap(before: line)
             HStack(alignment: .firstTextBaseline, spacing: 12) {
                 Text("\(line.order + 1)")
                     .font(.caption.monospacedDigit()).foregroundStyle(.tertiary)

@@ -130,7 +130,8 @@ struct AcquisitionSessionView: View {
 
     @ViewBuilder private var windowing: some View {
         if let window = AcquisitionMachine.currentWindow(state: state, lines: lines) {
-            RecitationView(poem: poem, lines: cardLines(window.orders), rungs: rungMap, mode: $mode) { result in
+            RecitationView(poem: poem, lines: cardLines(window.orders), rungs: rungMap,
+                           leadIn: TransitionCard.leadIn(poem: poem, before: window.orders.first ?? 0), mode: $mode) { result in
                 applyWindow(window, result: result)
             }
             .id("\(window.index)-\(state.windowSize)-\(attemptCounter)")
@@ -181,7 +182,8 @@ struct AcquisitionSessionView: View {
     }
 
     private func stumbleDrill(order: Int) -> some View {
-        RecitationView(poem: poem, lines: cardLines([order]), rungs: [order: .blank], mode: $mode) { result in
+        RecitationView(poem: poem, lines: cardLines([order]), rungs: [order: .blank],
+                       leadIn: TransitionCard.leadIn(poem: poem, before: order), mode: $mode) { result in
             let acc = result.lineResults[order]?.accuracy ?? 0
             if acc >= AcquisitionMachine.stumbleThreshold {
                 drill?.removeFirst()
