@@ -86,9 +86,13 @@ enum SampleData {
         guard count == 0 else { return }
         let sonnet = Poem.make(title: "Sonnet 30", author: "William Shakespeare", rawText: sonnet30)
         context.insert(sonnet)
-        context.insert(Poem.make(title: "The Tyger", author: "William Blake", rawText: tyger))
+        let tygerPoem = Poem.make(title: "The Tyger", author: "William Blake", rawText: tyger)
+        context.insert(tygerPoem)
         Handoff.perform(poem: sonnet, engine: ReviewEngine(scheduler: FSRSScheduler()))
-        if ProcessInfo.processInfo.environment["ROTE_AUTO_RUN"] != nil {
+        if ProcessInfo.processInfo.environment["ROTE_AUTO_RUN"] == "stanza" {
+            Handoff.perform(poem: tygerPoem, engine: ReviewEngine(scheduler: FSRSScheduler()))
+            tygerPoem.runItems?.first { $0.scope == .stanza(2) }?.due = Date().addingTimeInterval(-60)
+        } else if ProcessInfo.processInfo.environment["ROTE_AUTO_RUN"] != nil {
             sonnet.runItems?.forEach { $0.due = Date().addingTimeInterval(-60) }
         }
         if ProcessInfo.processInfo.environment["ROTE_SEED_HISTORY"] != nil {

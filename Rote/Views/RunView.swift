@@ -2,7 +2,7 @@ import RoteCore
 import SwiftData
 import SwiftUI
 
-/// A run (§6.4): title only, full recitation of a stanza or the whole poem,
+/// A run (§6.4): title only (plus the line before, for a stanza), full recitation of a stanza or the whole poem,
 /// then the per-line result with the propagated grades. Applied on "Done".
 struct RunView: View {
     let poem: Poem
@@ -23,13 +23,22 @@ struct RunView: View {
         }
     }
 
+    private var leadIn: [CardLine] { RunScheduling.leadIn(poem: poem, scope: run.scope) }
+    private var prompt: String {
+        switch run.scope {
+        case .wholePoem: "Recite the whole poem from memory."
+        case .stanza: leadIn.isEmpty ? "Recite the first stanza from memory." : "Recite the stanza that follows, from memory."
+        }
+    }
+
     var body: some View {
         if let report, let attempt {
             summary(report, attempt)
         } else {
             VStack(spacing: 0) {
                 Text(scopeLabel).font(.caption).foregroundStyle(.secondary).padding(.top, 12)
-                RecitationView(poem: poem, lines: cardLines, rungs: [:], hideLinesUntilDone: true, allowSelfGrade: false, mode: $mode) { result in
+                RecitationView(poem: poem, lines: cardLines, rungs: [:], leadIn: leadIn, hideLinesUntilDone: true,
+                               prompt: prompt, allowSelfGrade: false, mode: $mode) { result in
                     guard let a = result.attempt else { return }
                     let engine = ReviewEngine(scheduler: FSRSScheduler(desiredRetention: poem.settings.desiredRetention ?? desiredRetention))
                     let source: ReviewSource = run.scope == .wholePoem ? .fullRecitation : .stanzaRun
